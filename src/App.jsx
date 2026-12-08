@@ -1,13 +1,9 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect } from "react";
+import brownieVideoUrl from "../br-baker.mp4";
+import templeImageUrl from "../temp-1.jpg";
+import visitImageUrl from "../temp-2.jpeg";
+import akLogoUrl from "../ak-logo.jpg";
 
-const frameModules = import.meta.glob("/bg-animation/ezgif-frame-*.jpg", {
-  eager: true,
-  import: "default",
-  query: "?url",
-});
-const brownieFrames = Object.entries(frameModules)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([, src]) => src);
 const whatsappNumber = "919655259625";
 
 function getWhatsAppOrderLink(message) {
@@ -107,7 +103,7 @@ function Header() {
   return (
     <header className="site-header">
       <a className="brand" href="#home" aria-label="AK Bakers home">
-        <span className="brand-mark">AK</span>
+        <img className="brand-mark" src={akLogoUrl} alt="" />
         <span className="brand-name">
           AK BAKERS<span>KUMBAKONAM · EST. WITH LOVE</span>
         </span>
@@ -131,98 +127,17 @@ function Header() {
 }
 
 function ScrollHero() {
-  const sectionRef = useRef(null);
-  const stageRef = useRef(null);
-  const canvasRef = useRef(null);
-  const progressRef = useRef(null);
-  const chapterRef = useRef(null);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    const stage = stageRef.current;
-    const canvas = canvasRef.current;
-    const context = canvas.getContext("2d", { alpha: false });
-    const images = brownieFrames.map(() => new Image());
-    let currentFrame = 0;
-    let drawQueued = false;
-
-    function drawFrame() {
-      const image = images[currentFrame];
-      if (!image?.complete || !image.naturalWidth) return;
-
-      const { width, height } = stage.getBoundingClientRect();
-      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-      const drawWidth = image.naturalWidth * scale;
-      const drawHeight = image.naturalHeight * scale;
-      context.drawImage(
-        image,
-        (width - drawWidth) / 2,
-        (height - drawHeight) / 2,
-        drawWidth,
-        drawHeight,
-      );
-    }
-
-    function resizeCanvas() {
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-      const { width, height } = stage.getBoundingClientRect();
-      canvas.width = Math.round(width * pixelRatio);
-      canvas.height = Math.round(height * pixelRatio);
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      drawFrame();
-    }
-
-    function updateScroll() {
-      const bounds = section.getBoundingClientRect();
-      const distance = section.offsetHeight - window.innerHeight;
-      const progress = Math.min(1, Math.max(0, -bounds.top / distance));
-      currentFrame = Math.round(progress * (images.length - 1));
-      if (progressRef.current) {
-        progressRef.current.style.transform = `scaleX(${Math.max(progress, 0.015)})`;
-      }
-      if (chapterRef.current) {
-        chapterRef.current.textContent = `${String(currentFrame + 1).padStart(2, "0")} / ${String(
-          images.length,
-        ).padStart(2, "0")}`;
-      }
-      if (!drawQueued) {
-        drawQueued = true;
-        window.requestAnimationFrame(() => {
-          drawFrame();
-          drawQueued = false;
-        });
-      }
-    }
-
-    images.forEach((image, index) => {
-      image.onload = () => {
-        if (index === currentFrame) drawFrame();
-      };
-      image.src = brownieFrames[index];
-    });
-
-    window.addEventListener("resize", resizeCanvas, { passive: true });
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    resizeCanvas();
-    updateScroll();
-
-    return () => {
-      window.removeEventListener("resize", resizeCanvas);
-      window.removeEventListener("scroll", updateScroll);
-      images.forEach((image) => {
-        image.onload = null;
-        image.src = "";
-      });
-    };
-  }, []);
-
   return (
-    <section className="hero-scroll" id="home" ref={sectionRef}>
-      <div className="hero-stage" ref={stageRef}>
-        <canvas
-          className="hero-canvas"
+    <section className="hero-scroll" id="home">
+      <div className="hero-stage">
+        <video
+          className="hero-video"
+          src={brownieVideoUrl}
+          autoPlay
+          loop
+          muted
+          playsInline
           aria-label="சாக்லேட் brownie உருவாகும் காட்சி · Brownie crafted in chocolate"
-          ref={canvasRef}
         />
         <div className="hero-shade" />
         <div className="hero-grain" aria-hidden="true" />
@@ -243,7 +158,7 @@ function ScrollHero() {
             <br />
             <em>Brownie Atelier</em>
           </h1>
-          <p className="hero-tamil-title">கும்பகோணத்தின் பிரீமியம் பிரௌனி அனுபவம்</p>
+          <p className="hero-tamil-title">Kumbakonam&apos;s Premium Brownie Experience</p>
           <p className="hero-description">
             அடர்ந்த சாக்லேட். மென்மையான நடுப்பகுதி. ஆறு தனித்துவமான சுவைகள்.
             <br />
@@ -254,13 +169,6 @@ function ScrollHero() {
           </a>
         </div>
 
-        <div className="hero-bottom">
-          <span>SCROLL TO MELT · ஸ்க்ரோல் செய்து ரசியுங்கள்</span>
-          <div className="scroll-track">
-            <i ref={progressRef} />
-          </div>
-          <span ref={chapterRef}>01 / 50</span>
-        </div>
         <a
           className="hero-location"
           href="https://maps.google.com/?q=Mahamaham+Tank,+Kumbakonam"
@@ -291,7 +199,7 @@ function StorySection() {
         <div className="intro-bottom">
           <p>
             கும்பகோணத்தின் கோயில் நகரச் சூழலில், சாக்லேட்டின் செழுமையையும்
-            brownie-யின் மென்மையையும் ஒன்றாக்கும் சிறிய bakery. உங்களுக்குப்
+            brownie-யின் மென்மையையும் ஒன்றாக்கும் சிறிய AK bakery. உங்களுக்குப்
             பிடித்த ஆறு சுவைகளில் ஒன்றைத் தேர்ந்தெடுத்து, உங்கள் நாளை இனிமையாக்குங்கள்.
           </p>
           <span className="hand-note">Small-batch joy · Made in Kumbakonam</span>
@@ -313,8 +221,8 @@ function HeritageSection() {
     <section className="heritage reveal" aria-labelledby="heritage-title">
       <img
         className="heritage-image"
-        src="/images/temples/mahamaham.jpg"
-        alt="மாலை நேரத்தில் மகாமகக் குளத்தைச் சுற்றியுள்ள கோயில்களும் கும்பகோணம் நகரமும்"
+        src={templeImageUrl}
+        alt="மகாமகக் குளக்கரையும் சாக்லேட் இனிமையும்"
         loading="lazy"
       />
       <div className="heritage-shade" />
@@ -339,14 +247,6 @@ function HeritageSection() {
           Find us near Mahamaham Tank <span aria-hidden="true">↗</span>
         </a>
       </div>
-      <a
-        className="heritage-credit"
-        href="https://commons.wikimedia.org/wiki/File:Mahamaham_tank_panorama_(3).jpg"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Photo: Ssriram mt · CC BY-SA 4.0
-      </a>
     </section>
   );
 }
@@ -472,8 +372,8 @@ function VisitSection() {
       </div>
       <div className="visit-card reveal">
         <img
-          src="/images/temples/ramaswamy.jpg"
-          alt="கும்பகோணம் ராமசுவாமி கோயிலின் வண்ணமயமான கோபுரம்"
+          src={visitImageUrl}
+          alt="மகாமகக் குளம் அருகிலுள்ள கும்பகோணம் காட்சி"
           loading="lazy"
         />
         <div className="visit-card-shade" />
@@ -492,14 +392,6 @@ function VisitSection() {
           </span>
           <span className="visit-card-coordinates">10°57&apos; N&nbsp; · &nbsp;79°23&apos; E</span>
         </div>
-        <a
-          className="visit-card-credit"
-          href="https://commons.wikimedia.org/wiki/File:Kumbakonam_Ramaswamy_Temple.jpg"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Photo: Shanze1 · CC BY-SA 4.0
-        </a>
       </div>
     </section>
   );
@@ -509,12 +401,12 @@ function Footer() {
   return (
     <footer className="site-footer">
       <a className="brand footer-brand" href="#home">
-        <span className="brand-mark">AK</span>
+        <img className="brand-mark" src={akLogoUrl} alt="" />
         <span className="brand-name">
           AK BAKERS<span>KUMBAKONAM · EST. WITH LOVE</span>
         </span>
       </a>
-      <p>கும்பகோணத்தில் அன்புடன் சுடப்பட்டது. · A little sweetness from temple town.</p>
+      <p>கும்பகோணத்தில் அன்புடன் தயாரிக்கப்பட்டது. · A little sweetness from temple town.</p>
       <a href="#home" className="footer-top">
         Back to top ↑
       </a>
